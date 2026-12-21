@@ -38,6 +38,7 @@ jobs:
       - name: Build libproxy.so
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+          rustup target add aarch64-linux-android
           cargo install cargo-ndk
           REPO_URL=$(printf "https://%s/%s/%s.git" "github.com" "valnesfjord" "tg-ws-proxy-rs")
           git clone "$REPO_URL" /tmp/tg-ws-proxy-rs
