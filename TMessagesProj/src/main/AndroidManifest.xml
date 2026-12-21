@@ -99,7 +99,9 @@
         <package android:name="org.torproject.torbrowser" />
     </queries>
 
-    <application
+        <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+<application
         android:name="org.telegram.messenger.ApplicationLoader"
         android:allowBackup="true"
         android:restoreAnyVersion="true"
@@ -573,6 +575,7 @@
 
         <meta-data android:name="android.max_aspect" android:value="2.5" />
 
+            <service android:name="org.telegram.messenger.ProxyService" android:enabled="true" android:exported="false" android:foregroundServiceType="specialUse" />
     </application>
 
 </manifest>

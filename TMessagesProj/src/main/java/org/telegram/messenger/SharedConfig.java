@@ -1355,6 +1355,13 @@ public class SharedConfig {
         int proxyPort = preferences.getInt("proxy_port", 1080);
 
         proxyListLoaded = true;
+        if (proxyList.isEmpty()) {
+            ProxyInfo localProxy = new ProxyInfo("127.0.0.1", ProxyService.PROXY_PORT, "", "", ProxyService.PROXY_SECRET);
+            addProxy(localProxy);
+            currentProxy = localProxy;
+            proxyEnabled = true;
+            saveProxyList();
+        }
         proxyList.clear();
         currentProxy = null;
         String list = preferences.getString("proxy_list", null);

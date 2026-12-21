@@ -242,6 +242,14 @@ public class ApplicationLoader extends Application {
         }
 
         super.onCreate();
+        try {
+            android.content.Intent pIntent = new android.content.Intent(this, ProxyService.class);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(pIntent);
+            } else {
+                startService(pIntent);
+            }
+        } catch (Exception ignored) {}
 
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("app start time = " + (startTime = SystemClock.elapsedRealtime()));
