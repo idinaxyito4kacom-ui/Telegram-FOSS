@@ -54,13 +54,14 @@ jobs:
 
       - name: Build APK
         run: |
-         export NDK=$ANDROID_HOME/ndk/26.3.11579264
+         export NDK=$ANDROID_HOME/ndk/26.3.11579264 export NINJA_PATH=$(find $ANDROID_HOME/cmake -name ninja | head -n 1)
+
               
          cd TMessagesProj/jni
          chmod +x build_ffmpeg_clang.sh build_boringssl.sh patch_ffmpeg.sh patch_boringssl.sh
           ./patch_ffmpeg.sh
          ./patch_boringssl.sh
-          ./build_ffmpeg_clang.sh arm64-v8a
+          ./build_ffmpeg_clang.sh arm64-v8a /
           ./build_boringssl.sh arm64-v8a
            cd ../..
          chmod +x gradlew
