@@ -85,13 +85,17 @@ jobs:
           cd TMessagesProj/jni
           chmod +x *.sh
 
+          # 1. Сборка libvpx
           [ -f ./build_libvpx_clang.sh ] && ./build_libvpx_clang.sh arm64 arm64-v8a
           ls -lh libvpx/build/arm64-v8a/lib/libvpx.a
 
+          # 2. Сборка FFmpeg с исправлением ошибок Clang C99
           [ -f ./patch_ffmpeg.sh ] && ./patch_ffmpeg.sh
+          sed -i 's|--extra-cflags="|--extra-cflags="-Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-function-pointer-types |g' ./build_ffmpeg_clang.sh
           ./build_ffmpeg_clang.sh arm64 arm64-v8a
           ls -lh ffmpeg/build/arm64-v8a/lib/libswscale.a
 
+          # 3. Сборка BoringSSL с правильным путём к ninja
           [ -f ./patch_boringssl.sh ] && ./patch_boringssl.sh
           sed -i 's|cmake |cmake -DCMAKE_MAKE_PROGRAM=/usr/bin/ninja |g' ./build_boringssl.sh
           ./build_boringssl.sh arm64 arm64-v8a
