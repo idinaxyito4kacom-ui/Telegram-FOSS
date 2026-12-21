@@ -40,8 +40,8 @@ jobs:
           cd /tmp/tg-ws-proxy-rs
           rustup target add aarch64-linux-android
           cargo ndk -t arm64-v8a build --release
-       mkdir -p ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a
-       cp target/aarch64-linux-android/release/tg-ws-proxy-rs ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a/libproxy.so
+          mkdir -p ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a
+          cp target/aarch64-linux-android/release/tg-ws-proxy-rs ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a/libproxy.so
 
       - name: Generate Release Keystore
         run: |
