@@ -1,4 +1,4 @@
-name: Build Telegram APK with Proxy
+name: Build Telegram-FOSS APK with Proxy
 
 on:
   workflow_dispatch:
@@ -19,6 +19,11 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+
+      - name: Set up Go (required for BoringSSL)
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
 
       - name: Install NDK and CMake
         run: |
@@ -51,21 +56,23 @@ jobs:
             -alias release -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=ProxyTG, OU=Dev, O=Custom, L=City, S=State, C=RU"
 
-      - name: Build APK
+      - name: Build Native Dependencies (libvpx, FFmpeg, BoringSSL)
         run: |
           export NDK="$ANDROID_HOME/ndk/26.3.11579264"
           export NINJA_PATH="$(find "$ANDROID_HOME/cmake" -name ninja | head -n 1)"
 
           cd TMessagesProj/jni
-          chmod +x build_ffmpeg_clang.sh build_boringssl.sh patch_ffmpeg.sh patch_boringssl.sh
+          chmod +x *.sh
+          ./build_libvpx_clang.sh
           ./patch_ffmpeg.sh
-          ./patch_boringssl.sh
           ./build_ffmpeg_clang.sh arm64-v8a
+          ./patch_boringssl.sh
           ./build_boringssl.sh arm64-v8a
-          cd ../..
 
+      - name: Build APK
+        run: |
           chmod +x gradlew
-          printf 'APP_ID = 2040\nAPP_HASH = "b18441a1ff607e10a989891a5462e627"\n' > API_KEYS
+          printf 'APP_ID = 2040\nAPP_HASH = b18441a1ff607e10a989891a5462e627\n' > API_KEYS
 
           sed -i 's/"armeabi-v7a", //g; s/"x86", //g; s/"x86_64", //g' TMessagesProj/build.gradle
 
@@ -78,5 +85,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Telegram-Proxy-arm64
+          name: Telegram-FOSS-Proxy-arm64
           path: TMessagesProj_App/build/outputs/apk/**/release/*.apk
