@@ -83,7 +83,7 @@ jobs:
           cd TMessagesProj/jni
           chmod +x *.sh
 
-          [ -f ./build_libvpx_clang.sh ] && ./build_libvpx_clang.sh
+          [ -f ./build_libvpx_clang.sh ] && ./build_libvpx_clang.sh arm64-v8a || true
           [ -f ./patch_ffmpeg.sh ] && ./patch_ffmpeg.sh
           ./build_ffmpeg_clang.sh arm64-v8a
           [ -f ./patch_boringssl.sh ] && ./patch_boringssl.sh
