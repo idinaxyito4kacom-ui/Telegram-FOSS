@@ -54,7 +54,15 @@ jobs:
 
       - name: Build APK
         run: |
-          chmod +x gradlew
+         export NDK=/usr/local/lib/android/sdk/ndk/27.3.13750724
+          cd TMessagesProj/jni
+         chmod +x build_ffmpeg_clang.sh build_boringssl.sh patch_ffmpeg.sh patch_boringssl.sh
+          ./patch_ffmpeg.sh
+         ./patch_boringssl.sh
+          ./build_ffmpeg_clang.sh arm64-v8a
+          ./build_boringssl.sh arm64-v8a
+           cd ../..
+         chmod +x gradlew
           printf 'APP_ID = 2040\nAPP_HASH = "b18441a1ff607e10a989891a5462e627"\n' > API_KEYS
 
           ./gradlew assembleRelease \
