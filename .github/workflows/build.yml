@@ -96,6 +96,9 @@ jobs:
 
           sed -i -E 's/["\x27](armeabi-v7a|x86|x86_64)["\x27],?[[:space:]]*//g' TMessagesProj/build.gradle
 
+          grep -q "boolean proxyEnabled" TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java || \
+            sed -i 's/public class SharedConfig {/public class SharedConfig {\n    public static boolean proxyEnabled;/' TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
+
           export GRADLE_OPTS="-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2"
 
           ./gradlew assembleAfatRelease \
