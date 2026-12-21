@@ -54,8 +54,9 @@ jobs:
 
       - name: Build APK
         run: |
-         export NDK=/usr/local/lib/android/sdk/ndk/27.3.13750724
-          cd TMessagesProj/jni
+         export NDK=$ANDROID_HOME/ndk/26.3.11579264
+              
+         cd TMessagesProj/jni
          chmod +x build_ffmpeg_clang.sh build_boringssl.sh patch_ffmpeg.sh patch_boringssl.sh
           ./patch_ffmpeg.sh
          ./patch_boringssl.sh
