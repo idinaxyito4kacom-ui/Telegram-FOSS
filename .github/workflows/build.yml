@@ -66,7 +66,7 @@ jobs:
          chmod +x gradlew
           printf 'APP_ID = 2040\nAPP_HASH = "b18441a1ff607e10a989891a5462e627"\n' > API_KEYS
 
-          ./gradlew assembleRelease \
+          sed -i 's/"armeabi-v7a", //g; s/"x86", //g; s/"x86_64", //g' TMessagesProj/build.gradle
             -Pandroid.injected.signing.store.file=${{ github.workspace }}/release.jks \
             -Pandroid.injected.signing.store.password=123456 \
             -Pandroid.injected.signing.key.alias=release \
