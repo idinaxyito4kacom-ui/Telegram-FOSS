@@ -31,20 +31,19 @@ jobs:
           targets: aarch64-linux-android
 
       - name: Build libproxy.so
-        env:
-          ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/27.3.13750724
         run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
           cargo install cargo-ndk
-          H="github.com"
-          git clone "https://${H}/valnesfjord/tg-ws-proxy-rs.git" /tmp/tg-ws-proxy-rs
+          git clone "https://github.com" /tmp/tg-ws-proxy-rs
           cd /tmp/tg-ws-proxy-rs
-          rustup target add aarch64-linux-android
           cargo ndk -t arm64-v8a build --release
-          mkdir -p ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a
-                                  find target/aarch64-linux-android/release -maxdepth 1 -type f -executable -exec cp {} ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a/libproxy.so \;
 
-
-
+          mkdir -p "${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a"
+          if [ -f "target/aarch64-linux-android/release/tg-ws-proxy" ]; then
+            cp "target/aarch64-linux-android/release/tg-ws-proxy" "${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a/libproxy.so"
+          else
+            find target/aarch64-linux-android/release -maxdepth 1 -type f -executable -exec cp {} "${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a/libproxy.so" \;
+          fi
 
       - name: Generate Release Keystore
         run: |
@@ -54,21 +53,24 @@ jobs:
 
       - name: Build APK
         run: |
-         export NDK=$ANDROID_HOME/ndk/26.3.11579264 export NINJA_PATH=$(find $ANDROID_HOME/cmake -name ninja | head -n 1)
+          export NDK="$ANDROID_HOME/ndk/26.3.11579264"
+          export NINJA_PATH="$(find "$ANDROID_HOME/cmake" -name ninja | head -n 1)"
 
-              
-         cd TMessagesProj/jni
-         chmod +x build_ffmpeg_clang.sh build_boringssl.sh patch_ffmpeg.sh patch_boringssl.sh
+          cd TMessagesProj/jni
+          chmod +x build_ffmpeg_clang.sh build_boringssl.sh patch_ffmpeg.sh patch_boringssl.sh
           ./patch_ffmpeg.sh
-         ./patch_boringssl.sh
-          ./build_ffmpeg_clang.sh arm64-v8a /
+          ./patch_boringssl.sh
+          ./build_ffmpeg_clang.sh arm64-v8a
           ./build_boringssl.sh arm64-v8a
-           cd ../..
-         chmod +x gradlew
+          cd ../..
+
+          chmod +x gradlew
           printf 'APP_ID = 2040\nAPP_HASH = "b18441a1ff607e10a989891a5462e627"\n' > API_KEYS
 
           sed -i 's/"armeabi-v7a", //g; s/"x86", //g; s/"x86_64", //g' TMessagesProj/build.gradle
-            -Pandroid.injected.signing.store.file=${{ github.workspace }}/release.jks \
+
+          ./gradlew assembleAfatRelease \
+            -Pandroid.injected.signing.store.file="${{ github.workspace }}/release.jks" \
             -Pandroid.injected.signing.store.password=123456 \
             -Pandroid.injected.signing.key.alias=release \
             -Pandroid.injected.signing.key.password=123456
