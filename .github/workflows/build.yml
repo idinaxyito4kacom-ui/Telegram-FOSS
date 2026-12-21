@@ -83,15 +83,15 @@ jobs:
           cd TMessagesProj/jni
           chmod +x *.sh
 
-          sed -i -E 's/armeabi-v7a|x86_64|x86//g' build_ffmpeg_clang.sh build_boringssl.sh
-          [ -f ./build_libvpx_clang.sh ] && sed -i -E 's/armeabi-v7a|x86_64|x86//g' build_libvpx_clang.sh
+          [ -f ./build_libvpx_clang.sh ] && ./build_libvpx_clang.sh arm64 arm64-v8a
+          ls -lh libvpx/build/arm64-v8a/lib/libvpx.a
 
           [ -f ./patch_ffmpeg.sh ] && ./patch_ffmpeg.sh
-          ARCH="arm64-v8a" ./build_ffmpeg_clang.sh arm64-v8a
+          ./build_ffmpeg_clang.sh arm64 arm64-v8a
           ls -lh ffmpeg/build/arm64-v8a/lib/libswscale.a
 
           [ -f ./patch_boringssl.sh ] && ./patch_boringssl.sh
-          ARCH="arm64-v8a" ./build_boringssl.sh arm64-v8a
+          ./build_boringssl.sh arm64 arm64-v8a
           ls -lh boringssl/build/arm64-v8a/ssl/libssl.a boringssl/build/arm64-v8a/crypto/libcrypto.a
 
       - name: Build APK
