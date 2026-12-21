@@ -79,27 +79,37 @@ jobs:
         run: |
           export NDK="$ANDROID_HOME/ndk/21.4.7075529"
           export NINJA_PATH="/usr/bin/ninja"
-          export CMAKE_MAKE_PROGRAM="/usr/bin/ninja"
           export PATH="$ANDROID_HOME/cmake/3.22.1/bin:$PATH"
+
+          # Создаём обёртку для clang из NDK 21, чтобы отключить строгие ошибки C99 в старом FFmpeg
+          CLANG_BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang"
+          if [ -f "$CLANG_BIN" ] && [ ! -f "${CLANG_BIN}.orig" ]; then
+            mv "$CLANG_BIN" "${CLANG_BIN}.orig"
+            printf '#!/bin/bash\nexec "%s.orig" -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-function-pointer-types "$@"\n' "$CLANG_BIN" > "$CLANG_BIN"
+            chmod +x "$CLANG_BIN"
+          fi
 
           cd TMessagesProj/jni
           chmod +x *.sh
 
           # 1. Сборка libvpx
-          [ -f ./build_libvpx_clang.sh ] && ./build_libvpx_clang.sh arm64 arm64-v8a
+          [ -f ./build_libvpx_clang.sh ] && ./build_libvpx_clang.sh arm64
           ls -lh libvpx/build/arm64-v8a/lib/libvpx.a
 
-          # 2. Сборка FFmpeg с исправлением ошибок Clang C99
+          # 2. Сборка FFmpeg
           [ -f ./patch_ffmpeg.sh ] && ./patch_ffmpeg.sh
-          sed -i 's|--extra-cflags="|--extra-cflags="-Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-function-pointer-types |g' ./build_ffmpeg_clang.sh
-          ./build_ffmpeg_clang.sh arm64 arm64-v8a
+          ./build_ffmpeg_clang.sh arm64
           ls -lh ffmpeg/build/arm64-v8a/lib/libswscale.a
 
-          # 3. Сборка BoringSSL с правильным путём к ninja
+          # 3. Сборка BoringSSL
           [ -f ./patch_boringssl.sh ] && ./patch_boringssl.sh
-          sed -i 's|cmake |cmake -DCMAKE_MAKE_PROGRAM=/usr/bin/ninja |g' ./build_boringssl.sh
-          ./build_boringssl.sh arm64 arm64-v8a
+          ./build_boringssl.sh arm64
           ls -lh boringssl/build/arm64-v8a/ssl/libssl.a boringssl/build/arm64-v8a/crypto/libcrypto.a
+
+          # Возвращаем оригинальный clang на место перед запуском Gradle
+          if [ -f "${CLANG_BIN}.orig" ]; then
+            mv "${CLANG_BIN}.orig" "$CLANG_BIN"
+          fi
 
       - name: Build APK
         run: |
