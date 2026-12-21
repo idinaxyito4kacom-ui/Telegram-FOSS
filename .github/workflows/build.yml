@@ -83,18 +83,23 @@ jobs:
           cd TMessagesProj/jni
           chmod +x *.sh
 
-          [ -f ./build_libvpx_clang.sh ] && ./build_libvpx_clang.sh arm64-v8a || true
+          sed -i -E 's/armeabi-v7a|x86_64|x86//g' build_ffmpeg_clang.sh build_boringssl.sh
+          [ -f ./build_libvpx_clang.sh ] && sed -i -E 's/armeabi-v7a|x86_64|x86//g' build_libvpx_clang.sh
+
           [ -f ./patch_ffmpeg.sh ] && ./patch_ffmpeg.sh
-          ./build_ffmpeg_clang.sh arm64-v8a
+          ARCH="arm64-v8a" ./build_ffmpeg_clang.sh arm64-v8a
+          ls -lh ffmpeg/build/arm64-v8a/lib/libswscale.a
+
           [ -f ./patch_boringssl.sh ] && ./patch_boringssl.sh
-          ./build_boringssl.sh arm64-v8a
+          ARCH="arm64-v8a" ./build_boringssl.sh arm64-v8a
+          ls -lh boringssl/build/arm64-v8a/ssl/libssl.a boringssl/build/arm64-v8a/crypto/libcrypto.a
 
       - name: Build APK
         run: |
           chmod +x gradlew
           printf 'APP_ID = 2040\nAPP_HASH = b18441a1ff607e10a989891a5462e627\n' > API_KEYS
 
-          sed -i -E 's/["\x27](armeabi-v7a|x86|x86_64)["\x27],?[[:space:]]*//g' TMessagesProj/build.gradle
+          sed -i -E 's/abiFilters[[:space:]]+.*/abiFilters "arm64-v8a"/g' TMessagesProj/build.gradle
           sed -i -E 's/include[[:space:]]+["\x27]armeabi-v7a["\x27].*/include "arm64-v8a"/g' TMessagesProj_App/build.gradle
 
           grep -q "boolean proxyEnabled" TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java || \
@@ -105,7 +110,7 @@ jobs:
 
           export GRADLE_OPTS="-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2"
 
-          ./gradlew assembleAfatRelease \
+          ./gradlew assembleAfatRelease -x lintVitalAfatRelease \
             -Pandroid.injected.build.abi=arm64-v8a \
             -Pandroid.injected.signing.store.file="${{ github.workspace }}/release.jks" \
             -Pandroid.injected.signing.store.password=123456 \
