@@ -41,7 +41,8 @@ jobs:
           rustup target add aarch64-linux-android
           cargo ndk -t arm64-v8a build --release
           mkdir -p ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a
-                          cp target/aarch64-linux-android/release/libtg_ws_proxy_rs.so ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a/libproxy.so
+                                  find target/aarch64-linux-android/release -maxdepth 1 -type f -executable -exec cp {} ${{ github.workspace }}/TMessagesProj/jniLibs/arm64-v8a/libproxy.so \;
+
 
 
 
