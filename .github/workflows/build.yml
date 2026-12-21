@@ -94,14 +94,18 @@ jobs:
           chmod +x gradlew
           printf 'APP_ID = 2040\nAPP_HASH = b18441a1ff607e10a989891a5462e627\n' > API_KEYS
 
-          sed -i -E 's/["\x27](armeabi-v7a|x86|x86_64)["\x27],?[[:space:]]*//g' TMessagesProj/build.gradle
+          find . -name "*.gradle" -exec sed -i -E 's/["\x27](armeabi-v7a|x86|x86_64)["\x27],?[[:space:]]*//g' {} +
 
           grep -q "boolean proxyEnabled" TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java || \
             sed -i 's/public class SharedConfig {/public class SharedConfig {\n    public static boolean proxyEnabled;/' TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 
+          grep -q "extractNativeLibs" TMessagesProj/src/main/AndroidManifest.xml || \
+            sed -i 's/<application/<application android:extractNativeLibs="true"/' TMessagesProj/src/main/AndroidManifest.xml
+
           export GRADLE_OPTS="-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2"
 
           ./gradlew assembleAfatRelease \
+            -Pandroid.injected.build.abi=arm64-v8a \
             -Pandroid.injected.signing.store.file="${{ github.workspace }}/release.jks" \
             -Pandroid.injected.signing.store.password=123456 \
             -Pandroid.injected.signing.key.alias=release \
