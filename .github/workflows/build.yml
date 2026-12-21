@@ -86,9 +86,8 @@ jobs:
           [ -f ./build_libvpx_clang.sh ] && ./build_libvpx_clang.sh arm64 arm64-v8a
           ls -lh libvpx/build/arm64-v8a/lib/libvpx.a
 
-          [ -f ./patch_ffmpeg.sh ] && ./patch_ffmpeg.sh || true
-          sed -i 's/OPTIMIZE_CFLAGS="/OPTIMIZE_CFLAGS="-Wno-error=implicit-function-declaration /g' build_ffmpeg_clang.sh
           ./build_ffmpeg_clang.sh arm64 arm64-v8a
+          [ -f ./patch_ffmpeg.sh ] && ./patch_ffmpeg.sh || true
           ls -lh ffmpeg/build/arm64-v8a/lib/libswscale.a
 
           [ -f ./patch_boringssl.sh ] && ./patch_boringssl.sh || true
